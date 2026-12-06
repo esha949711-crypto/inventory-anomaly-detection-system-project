@@ -395,15 +395,29 @@ def inject(): return {'project_name':'Inventory Intelligence','source_url':'http
 
 @app.route('/')
 def index():
-    try: df=current_results(); meta=artifacts()[2]
-    except FileNotFoundError: df=pd.DataFrame(); meta={}
+    df = current_results()
+    try:
+        meta = artifacts()[2]
+    except FileNotFoundError:
+        # Generic CSV analyses do not require the saved inventory model.
+        meta = {}
     return render_template('index.html', summary=summary(df), meta=meta)
 
 @app.route('/dashboard')
 def dashboard():
-    try: df=current_results(); meta=artifacts()[2]
-    except FileNotFoundError as e: flash(str(e),'danger'); return redirect(url_for('index'))
+    df = current_results()
+    if df.empty:
+        flash('Upload a CSV dataset to create your first dashboard.', 'warning')
+        return redirect(url_for('index'))
     generic = 'Analysis Type' in df and df['Analysis Type'].eq('Generic numeric CSV').any()
+    if generic:
+        meta = {}
+    else:
+        try:
+            meta = artifacts()[2]
+        except FileNotFoundError as e:
+            flash(str(e), 'danger')
+            return redirect(url_for('index'))
     features = analyzed_features(df) if generic else []
     charts = chart_data(df, meta.get('threshold') if not generic else None)
     return render_template('dashboard.html', summary=summary(df), charts=charts, meta=meta, generic=generic, features=features)
@@ -455,10 +469,13 @@ def anomalies():
 @app.route('/details/<int:row_id>')
 def details(row_id):
     df=current_results()
-    if row_id<0 or row_id>=len(df): flash('That inventory record was not found.','warning'); return redirect(url_for('anomalies'))
+    # Table row IDs preserve the original CSV index after filtering (e.g. anomalies only).
+    if row_id not in df.index:
+        flash('That inventory record was not found.','warning')
+        return redirect(url_for('anomalies'))
     return render_template(
         'details.html',
-        row=df.iloc[row_id].to_dict(),
+        row=df.loc[row_id].to_dict(),
         columns=result_table_columns(df),
         row_id=row_id,
     )
