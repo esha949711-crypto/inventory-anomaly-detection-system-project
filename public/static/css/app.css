@@ -3,3 +3,48 @@
 @media(max-width:1100px){.sidebar{width:215px}.main-area{margin-left:215px}.page-content{padding:30px 26px}.topbar{padding:0 26px}.hero-row{grid-template-columns:1fr .7fr}.metric-grid{gap:10px}.metric-card{padding:16px}}
 @media(max-width:800px){.sidebar{position:static;width:auto;height:auto;padding:12px 15px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0 4px 12px}.side-label,.sidebar-bottom{display:none}.nav-list{display:flex;overflow:auto;gap:5px}.nav-link{white-space:nowrap;height:37px;padding:0 10px;font-size:11px}.main-area{margin-left:0}.topbar{height:52px;padding:0 17px}.page-content{padding:25px 17px}.hero-row{grid-template-columns:1fr;padding:5px 0 22px}.hero-art{height:210px}.hero-row h1{font-size:38px}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid,.chart-grid,.upload-layout{grid-template-columns:1fr}.page-heading{align-items:flex-start;flex-direction:column}.page-heading h1{font-size:30px}.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.footer{gap:10px;flex-direction:column}.float-top{right:10%}.float-bottom{left:8%}}
 @media(max-width:460px){.metric-card{padding:14px}.metric-card strong{font-size:23px}.hero-actions .btn{width:100%}.section-heading{align-items:flex-start;flex-direction:column}.topbar-right .live-pill{display:none}.detail-grid{grid-template-columns:1fr}.bottom-actions{flex-direction:column}.bottom-actions .btn{width:100%}}
+
+
+/* Nova Intelligence visual refinement */
+:root{--ink:#172b4d;--muted:#75839a;--line:#e7ecf5;--paper:#f4f6fb;--blue:#4169e1;--blue-dark:#3155c8;--purple:#7957d5;--shadow:0 14px 38px rgba(20,37,72,.065)}
+body{background:var(--paper);font-family:'DM Sans',sans-serif}
+.sidebar{background:linear-gradient(180deg,#111d38 0%,#172748 100%);border-right:1px solid #243657;box-shadow:8px 0 28px rgba(14,27,53,.08)}
+.brand{color:#fff}
+.brand-mark{background:linear-gradient(145deg,#6486ff,#7957d5);box-shadow:0 8px 22px rgba(91,112,230,.32)}
+.brand small{color:#9eacc8}
+.side-label{color:#8292b1}
+.nav-link{color:#b7c3d9}
+.nav-link span{color:#94a5c5}
+.nav-link:hover,.nav-link.active{background:linear-gradient(90deg,rgba(86,116,235,.24),rgba(121,87,213,.16));color:#fff;box-shadow:inset 3px 0 0 #8c79f2}
+.nav-link.active span,.nav-link:hover span{color:#b9adff}
+.sidebar-bottom{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.12);color:#f4f7ff}
+.sidebar-bottom small{color:#a6b4ce}
+.status-dot{background:#39d6a3;box-shadow:0 0 0 4px rgba(57,214,163,.14)}
+.main-area{background:var(--paper)}
+.topbar{background:rgba(255,255,255,.94);backdrop-filter:blur(12px);box-shadow:0 2px 12px rgba(26,43,76,.025)}
+.page-content{padding-top:40px}
+.hero-row h1,.page-heading h1{letter-spacing:-1.8px}
+.metric-card,.panel{border-radius:15px;box-shadow:0 8px 28px rgba(23,43,77,.045);transition:transform .2s ease,box-shadow .2s ease}
+.metric-card:hover,.panel:hover{box-shadow:0 14px 34px rgba(23,43,77,.075)}
+.metric-card{border-color:#e9edf5}
+.feature-panel{background:linear-gradient(135deg,#172b50 0%,#294b88 62%,#51458f 100%);border:0;border-radius:16px}
+.btn{border-radius:9px;min-height:40px}
+.btn-primary{background:linear-gradient(105deg,#4169e1,#665bd5);box-shadow:0 8px 18px rgba(65,105,225,.2)}
+.btn-primary:hover{background:linear-gradient(105deg,#3155c8,#5747c5);box-shadow:0 10px 22px rgba(65,105,225,.26)}
+.btn-secondary{background:#fff;border-color:#e2e8f2}
+.chart-panel,.quick-panel,.upload-panel,.process-panel,.detail-panel{border-radius:15px}
+.tag{background:#f0edff;color:#7056c7}
+.file-drop{border-color:#c8d3ea;background:linear-gradient(180deg,#fbfcff,#f5f7ff);border-radius:13px}
+.file-drop:hover{border-color:#7b76df;background:#f5f4ff}
+th{background:#f6f8fc}
+tbody tr:hover{background:#f6f8ff}
+.footer{color:#9aa6b9}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid rgba(121,87,213,.28);outline-offset:3px}
+@media(max-width:800px){
+ .sidebar{background:linear-gradient(90deg,#111d38,#1b2b4d);border-bottom:0;box-shadow:0 5px 18px rgba(14,27,53,.12)}
+ .brand{color:#fff}
+ .nav-link{color:#c1cce0}
+ .nav-link:hover,.nav-link.active{background:rgba(130,119,245,.2);box-shadow:inset 0 -2px 0 #a394ff}
+ .nav-link.active span,.nav-link:hover span{color:#c3baff}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
