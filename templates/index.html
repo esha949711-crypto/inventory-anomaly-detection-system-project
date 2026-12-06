@@ -8,9 +8,62 @@
 <div class="metric-card"><div class="metric-top"><span>Flagged anomalies</span><span class="metric-icon orange-bg">!</span></div><strong>{{ "{:,}".format(summary.anomalies) }}</strong><small>Records requiring review</small></div>
 <div class="metric-card"><div class="metric-top"><span>Anomaly rate</span><span class="metric-icon purple-bg">%</span></div><strong>{{ "%.1f"|format(summary.pct) }}<em>%</em></strong><small>Share of flagged records</small></div>
 </div>
+<section class="simulation-section" aria-labelledby="simulationTitle">
+ <div class="simulation-intro"><div><div class="eyebrow">INTERACTIVE PRODUCT DEMO</div><h2 id="simulationTitle">Explore an inventory scenario</h2><p>Run an illustrative simulation to see how unusual stock behaviour can appear in an inventory monitoring workflow.</p></div><span class="simulation-pill"><i></i> DEMO SIMULATION</span></div>
+ <div class="simulation-card">
+  <div class="simulation-controls"><label for="scenarioSelect">Choose a scenario</label><select id="scenarioSelect"><option value="normal">Normal operations</option><option value="demand">Sudden demand spike</option><option value="supply">Supply disruption</option></select><button class="btn btn-primary" id="runSimulation" type="button">▶ &nbsp; Run simulation</button></div>
+  <div class="simulation-readout"><div class="simulation-chart-panel"><div class="simulation-chart-head"><div><b>Inventory signal monitor</b><small>Illustrative stock-level observations</small></div><span id="simulationStatus" class="simulation-state">READY</span></div><div class="signal-chart" id="signalChart" role="img" aria-label="Illustrative inventory level chart"><div class="signal-gridline"></div><div class="signal-gridline"></div><div class="signal-gridline"></div><div class="signal-bars" id="signalBars"></div></div><div class="signal-axis"><span>Observation 01</span><span>Observation 12</span></div></div>
+   <div class="simulation-metrics"><div class="simulation-stat"><small>Scenario</small><b id="simScenario">Normal operations</b></div><div class="simulation-stat"><small>Unusual observations</small><b id="simAnomalies">0 / 12</b></div><div class="simulation-stat"><small>Signal condition</small><b id="simCondition" class="condition-normal">Within expected range</b></div><p id="simulationMessage">Choose a scenario and run the demo to animate the inventory signal.</p></div>
+  </div>
+  <div class="simulation-disclaimer">Demo only: these illustrative values are generated in your browser. They are not real inventory records or predictions from the trained Isolation Forest model. Upload a CSV to run the actual analysis.</div>
+ </div>
+</section>
 <div class="content-grid">
 <div class="panel feature-panel"><div class="panel-kicker">YOUR ANALYTICS WORKSPACE</div><h3>From raw inventory data<br>to actionable intelligence.</h3><p>Upload a CSV to score inventory records, review flagged observations, and explore patterns through an interactive analytics dashboard.</p><div class="feature-points"><span>✓ &nbsp; Machine-learning anomaly scoring</span><span>✓ &nbsp; Record-level explanations</span><span>✓ &nbsp; Downloadable analysis results</span></div><a class="btn btn-light" href="{{ url_for('upload') }}">Start an analysis →</a></div>
 <div class="panel quick-panel"><div class="panel-heading"><div><div class="eyebrow">QUICK ACTIONS</div><h3>Continue your workflow</h3></div></div><a class="quick-link" href="{{ url_for('dashboard') }}"><span class="quick-icon">▦</span><span><b>Analytics dashboard</b><small>Explore trends and score distribution</small></span><strong>→</strong></a><a class="quick-link" href="{{ url_for('anomalies') }}"><span class="quick-icon alert-icon">⌁</span><span><b>Review anomalies</b><small>Inspect records flagged by the model</small></span><strong>→</strong></a><a class="quick-link" href="{{ url_for('download') }}"><span class="quick-icon">↓</span><span><b>Export latest results</b><small>Download your analysis as CSV</small></span><strong>→</strong></a></div>
 </div>
 <div class="note-strip"><span class="note-icon">i</span><span><b>How to begin:</b> Upload a CSV dataset to run an analysis. The dashboard and record views become available when analysis results exist.</span></div>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+ const scenarios = {
+  normal:{label:'Normal operations',values:[76,73,78,74,77,72,75,79,74,76,73,77],flags:[],condition:'Within expected range',message:'Stock levels remain relatively stable across the observation window.',status:'STABLE'},
+  demand:{label:'Sudden demand spike',values:[82,80,79,77,73,68,55,39,24,18,15,12],flags:[8,9,10,11],condition:'Demand anomaly',message:'A sharp stock decline appears in the later observations. Review demand, reorder points, and replenishment timing.',status:'ANOMALY SIGNAL'},
+  supply:{label:'Supply disruption',values:[78,77,76,75,74,74,73,73,72,71,70,69],flags:[9,10,11],condition:'Supply risk signal',message:'A sustained downward movement may indicate delayed replenishment or constrained supply.',status:'RISK SIGNAL'}
+ };
+ const bars=document.getElementById('signalBars'), run=document.getElementById('runSimulation'), select=document.getElementById('scenarioSelect');
+ if(!bars||!run||!select)return;
+ function render(values,flags,animate){
+  bars.innerHTML='';
+  values.forEach((value,index)=>{
+   const wrap=document.createElement('div');wrap.className='signal-bar-wrap';
+   const bar=document.createElement('span');bar.className='signal-bar'+(flags.includes(index)?' flagged':'');
+   bar.style.height=(value)+'%';bar.style.animationDelay=(animate?index*55:0)+'ms';
+   bar.title='Observation '+(index+1)+': '+value+'%';
+   wrap.appendChild(bar);bars.appendChild(wrap);
+  });
+ }
+ const initial=scenarios.normal;render(initial.values,initial.flags,false);
+ run.addEventListener('click',()=>{
+  const scenario=scenarios[select.value];run.disabled=true;run.textContent='Running simulation…';
+  document.getElementById('simulationStatus').textContent='PROCESSING';
+  document.getElementById('simScenario').textContent=scenario.label;
+  document.getElementById('simAnomalies').textContent='— / 12';
+  document.getElementById('simCondition').textContent='Evaluating signals…';
+  document.getElementById('simCondition').className='';
+  document.getElementById('simulationMessage').textContent='Animating the selected illustrative scenario…';
+  render(scenario.values,[],true);
+  window.setTimeout(()=>{
+   render(scenario.values,scenario.flags,true);
+   document.getElementById('simulationStatus').textContent=scenario.status;
+   document.getElementById('simAnomalies').textContent=scenario.flags.length+' / 12';
+   document.getElementById('simCondition').textContent=scenario.condition;
+   document.getElementById('simCondition').className=scenario.flags.length?'condition-alert':'condition-normal';
+   document.getElementById('simulationMessage').textContent=scenario.message;
+   run.disabled=false;run.innerHTML='↻ &nbsp; Run again';
+  },950);
+ });
+})();
+</script>
 {% endblock %}
