@@ -3,6 +3,7 @@ import sys
 import os
 import json
 import io
+import tempfile
 import joblib
 import pandas as pd
 import numpy as np
@@ -21,10 +22,20 @@ from feature_engineering import engineer_features, validate_columns, FEATURE_COL
 from anomaly_detection import score_models, explain_record, recommend_action
 app = Flask(__name__)
 app.secret_key = os.environ.get('FLASK_SECRET_KEY') or os.urandom(32)
-app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
+app.config['MAX_CONTENT_LENGTH'] = (4 if os.environ.get('VERCEL') else 16) * 1024 * 1024
 app.config['TEMPLATES_AUTO_RELOAD'] = True
-MODEL_DIR = ROOT / 'models'; OUTPUT_DIR = ROOT / 'outputs'; UPLOAD_DIR = ROOT / 'uploads'
-for p in [OUTPUT_DIR, UPLOAD_DIR]: p.mkdir(exist_ok=True)
+MODEL_DIR = ROOT / 'models'
+if os.environ.get('VERCEL'):
+    # Vercel Functions have a read-only application directory; use /tmp for
+    # request-time uploads and generated results instead of writing beside app.py.
+    RUNTIME_DIR = Path(tempfile.gettempdir()) / 'inventory-intelligence'
+    OUTPUT_DIR = RUNTIME_DIR / 'outputs'
+    UPLOAD_DIR = RUNTIME_DIR / 'uploads'
+else:
+    OUTPUT_DIR = ROOT / 'outputs'
+    UPLOAD_DIR = ROOT / 'uploads'
+for p in [OUTPUT_DIR, UPLOAD_DIR]:
+    p.mkdir(parents=True, exist_ok=True)
 
 
 def artifacts():
