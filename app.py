@@ -1,4 +1,5 @@
 from pathlib import Path
+import sys
 import json
 import io
 import joblib
@@ -9,10 +10,14 @@ from sklearn.ensemble import IsolationForest
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import RobustScaler
 from werkzeug.utils import secure_filename
-from feature_engineering import engineer_features, validate_columns, FEATURE_COLUMNS, REQUIRED_COLUMNS
-from anomaly_detection import score_models, explain_record, recommend_action
 
 ROOT = Path(__file__).resolve().parent
+# Keep the Flask entry point at the repository root while loading application
+# modules from src/.
+sys.path.insert(0, str(ROOT / "src"))
+
+from feature_engineering import engineer_features, validate_columns, FEATURE_COLUMNS, REQUIRED_COLUMNS
+from anomaly_detection import score_models, explain_record, recommend_action
 app = Flask(__name__)
 app.secret_key = 'inventory-anomaly-demo-key'
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024

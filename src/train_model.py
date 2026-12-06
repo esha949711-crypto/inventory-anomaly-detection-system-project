@@ -9,9 +9,11 @@ from preprocessing import build_preprocessor, transform_features
 from anomaly_detection import fit_models, score_models, explain_record, recommend_action
 from evaluation import evaluate, make_eda_plots
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT / 'data' / 'retail_store_inventory.csv'
 MODEL_DIR = ROOT / 'models'
+OUTPUT_DIR = ROOT / 'outputs'
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def train(data_path=DATA_PATH):
@@ -33,8 +35,8 @@ def train(data_path=DATA_PATH):
     result['Key Indicators'] = result.apply(explain_record, axis=1)
     result['Recommended Action'] = result.apply(recommend_action, axis=1)
     result['Inventory_Turnover'] = (result['Units Sold'] / result['Inventory Level'].replace(0, np.nan)).replace([np.inf, -np.inf], np.nan).fillna(0)
-    result.to_csv(ROOT / 'outputs' / 'anomaly_results.csv', index=False)
-    result.to_csv(ROOT / 'outputs' / 'current_results.csv', index=False)
+    result.to_csv(OUTPUT_DIR / 'anomaly_results.csv', index=False)
+    result.to_csv(OUTPUT_DIR / 'current_results.csv', index=False)
     joblib.dump(preprocessor, MODEL_DIR / 'preprocessing.pkl')
     joblib.dump(models, MODEL_DIR / 'models.pkl')
     metadata = {
@@ -77,7 +79,7 @@ def train(data_path=DATA_PATH):
         if row_index == 0:
             print(border)
     print(border)
-    print(f"\nResults saved to: {ROOT / 'outputs' / 'anomaly_results.csv'}")
+    print(f"\nResults saved to: {OUTPUT_DIR / 'anomaly_results.csv'}")
     return result
 
 if __name__ == '__main__':
