@@ -1,5 +1,6 @@
 from pathlib import Path
 import sys
+import os
 import json
 import io
 import joblib
@@ -19,7 +20,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from feature_engineering import engineer_features, validate_columns, FEATURE_COLUMNS, REQUIRED_COLUMNS
 from anomaly_detection import score_models, explain_record, recommend_action
 app = Flask(__name__)
-app.secret_key = 'inventory-anomaly-demo-key'
+app.secret_key = os.environ.get('FLASK_SECRET_KEY', 'change-this-secret-before-production')
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 app.config['TEMPLATES_AUTO_RELOAD'] = True
 MODEL_DIR = ROOT / 'models'; OUTPUT_DIR = ROOT / 'outputs'; UPLOAD_DIR = ROOT / 'uploads'
@@ -28,7 +29,7 @@ for p in [OUTPUT_DIR, UPLOAD_DIR]: p.mkdir(exist_ok=True)
 
 def artifacts():
     required = [MODEL_DIR/'preprocessing.pkl', MODEL_DIR/'models.pkl', MODEL_DIR/'metadata.json']
-    if not all(p.exists() for p in required): raise FileNotFoundError('Model artifacts are missing. Run python train_model.py first.')
+    if not all(p.exists() for p in required): raise FileNotFoundError('Model artifacts are missing. Run python src/train_model.py from the repository root first.')
     return joblib.load(required[0]), joblib.load(required[1]), json.loads(required[2].read_text())
 
 
@@ -517,9 +518,12 @@ def blog(): return render_template('blog.html')
 def download():
     path=OUTPUT_DIR/'current_results.csv'
     if not path.exists(): path=OUTPUT_DIR/'anomaly_results.csv'
+    if not path.exists():
+        flash('There are no analysis results to download yet. Upload a CSV to begin.', 'warning')
+        return redirect(url_for('upload'))
     return send_file(path, as_attachment=True, download_name='inventory_anomaly_results.csv', mimetype='text/csv')
 
 @app.errorhandler(413)
 def too_large(_): flash('File is too large. Please upload a CSV under 16 MB.','danger'); return redirect(url_for('upload'))
 
-if __name__ == '__main__': app.run(host='0.0.0.0', port=5001, debug=True)
+if __name__ == '__main__': app.run(host='0.0.0.0', port=int(os.environ.get('PORT', 5001)), debug=False)
