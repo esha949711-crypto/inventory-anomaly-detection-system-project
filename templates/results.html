@@ -1,5 +1,106 @@
-{% extends "base.html" %}{% block title %}Latest results{% endblock %}{% block breadcrumb %}Latest results{% endblock %}
-{% block content %}<div class="page-heading"><div><div class="eyebrow">ANALYSIS OUTPUT</div><h1>Latest results</h1><p class="lead compact">The most recent inventory anomaly scoring run.</p></div><a class="btn btn-primary" href="{{ url_for('download') }}">↓ Download CSV</a></div>
-<div class="metric-grid compact-grid"><div class="metric-card"><span>Total records</span><strong>{{ "{:,}".format(summary.total) }}</strong></div><div class="metric-card"><span>Normal</span><strong class="green-text">{{ "{:,}".format(summary.normal) }}</strong></div><div class="metric-card"><span>Anomalies</span><strong class="orange-text">{{ "{:,}".format(summary.anomalies) }}</strong></div><div class="metric-card"><span>Anomaly rate</span><strong>{{ "%.1f"|format(summary.pct) }}%</strong></div></div>
-<div class="panel table-panel"><div class="table-toolbar"><div><h3>Scored inventory records</h3><small>Showing {{ start_row }}–{{ end_row }} of {{ summary.total }}</small></div><a class="text-link" href="{{ url_for('anomalies') }}">Review anomalies →</a></div>{% if rows %}<div class="table-scroll"><table><thead><tr>{% for column in columns %}<th>{{ column }}</th>{% endfor %}<th>DETAILS</th></tr></thead><tbody>{% for row in rows %}<tr>{% for column in columns %}<td>{% if column == 'Status' %}<span class="status-badge {{ row[column]|lower }}">{{ row[column] }}</span>{% elif column == 'Anomaly Score' %}{{ "%.3f"|format(row[column]|float) }}{% else %}{{ row[column] if row[column] is not none else '—' }}{% endif %}</td>{% endfor %}<td><a class="table-link" href="{{ url_for('details',row_id=row._row_id) }}">View →</a></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state"><span>▤</span><h3>No analysis results yet</h3><p>Upload a dataset to generate your first set of results.</p><a class="btn btn-primary" href="{{ url_for('upload') }}">Upload dataset</a></div>{% endif %}
-{% if total_pages > 1 %}<div class="pagination"><span>Page {{ page }} of {{ total_pages }}</span><div>{% if page > 1 %}<a href="{{ url_for('results',page=page-1) }}">← Previous</a>{% endif %}{% if page < total_pages %}<a href="{{ url_for('results',page=page+1) }}">Next →</a>{% endif %}</div></div>{% endif %}</div>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Latest results{% endblock %}
+{% block breadcrumb %}Latest results{% endblock %}
+{% block content %}
+<section class="results-hero">
+  <div class="results-hero-copy">
+    <div class="eyebrow"><span class="eyebrow-pulse"></span> INVENTORY INTELLIGENCE / ANALYSIS OUTPUT</div>
+    <h1>Analysis <span>results</span></h1>
+    <p class="lead compact">A clear view of the latest inventory scoring run, with anomaly signals and record-level details.</p>
+  </div>
+  <div class="results-hero-actions">
+    <a class="btn btn-secondary" href="{{ url_for('anomalies') }}">Review anomalies <span aria-hidden="true">↗</span></a>
+    <a class="btn btn-primary" href="{{ url_for('download') }}"><span aria-hidden="true">↓</span> Download CSV</a>
+  </div>
+</section>
+
+<section class="results-metrics" aria-label="Analysis summary">
+  <article class="results-metric results-metric-total">
+    <div class="results-metric-top"><span>Total records</span><span class="results-metric-icon">▤</span></div>
+    <strong>{{ "{:,}".format(summary.total) }}</strong>
+    <small>Records included in this run</small>
+  </article>
+  <article class="results-metric results-metric-normal">
+    <div class="results-metric-top"><span>Normal records</span><span class="results-metric-icon">✓</span></div>
+    <strong>{{ "{:,}".format(summary.normal) }}</strong>
+    <small>Within expected patterns</small>
+  </article>
+  <article class="results-metric results-metric-anomaly">
+    <div class="results-metric-top"><span>Anomalies detected</span><span class="results-metric-icon">!</span></div>
+    <strong>{{ "{:,}".format(summary.anomalies) }}</strong>
+    <small>Records flagged for review</small>
+  </article>
+  <article class="results-metric results-metric-rate">
+    <div class="results-metric-top"><span>Anomaly rate</span><span class="results-metric-icon">◒</span></div>
+    <strong>{{ "%.1f"|format(summary.pct) }}<em>%</em></strong>
+    <small>Share of records flagged</small>
+  </article>
+</section>
+
+<section class="results-overview panel">
+  <div class="results-overview-copy">
+    <div class="panel-kicker">RUN OVERVIEW</div>
+    <h2>Inventory health snapshot</h2>
+    <p>Use this summary to prioritize unusual inventory records for closer inspection.</p>
+  </div>
+  <div class="results-distribution">
+    <div class="distribution-head"><span>Record distribution</span><strong>{{ "%.1f"|format(summary.pct) }}% flagged</strong></div>
+    <div class="distribution-track" role="img" aria-label="{{ summary.normal }} normal records and {{ summary.anomalies }} anomalies">
+      <span class="distribution-normal" style="width: {{ (summary.normal / summary.total * 100) if summary.total else 0 }}%"></span>
+      <span class="distribution-anomaly" style="width: {{ (summary.anomalies / summary.total * 100) if summary.total else 0 }}%"></span>
+    </div>
+    <div class="distribution-legend">
+      <span><i class="legend-dot normal-dot"></i> Normal <b>{{ "{:,}".format(summary.normal) }}</b></span>
+      <span><i class="legend-dot anomaly-dot"></i> Anomalies <b>{{ "{:,}".format(summary.anomalies) }}</b></span>
+    </div>
+  </div>
+</section>
+
+<section class="panel results-table-panel">
+  <div class="results-table-heading">
+    <div>
+      <div class="panel-kicker">RECORD EXPLORER</div>
+      <h2>Scored inventory records</h2>
+      <p>Showing <strong>{{ start_row }}–{{ end_row }}</strong> of {{ "{:,}".format(summary.total) }} records</p>
+    </div>
+    <a class="text-link results-anomaly-link" href="{{ url_for('anomalies') }}">View flagged records <span aria-hidden="true">→</span></a>
+  </div>
+  {% if rows %}
+  <div class="table-scroll results-table-scroll">
+    <table class="results-table">
+      <thead><tr>{% for column in columns %}<th>{{ column }}</th>{% endfor %}<th>RECORD</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr class="{% if row.get('Status') == 'Anomaly' %}anomaly-row{% endif %}">
+          {% for column in columns %}
+          <td>
+            {% if column == 'Status' %}
+              <span class="status-badge {{ row[column]|lower }}"><i></i>{{ row[column] }}</span>
+            {% elif column == 'Anomaly Score' %}
+              <span class="score-value">{{ "%.3f"|format(row[column]|float) }}</span>
+            {% else %}
+              {{ row[column] if row[column] is not none else '—' }}
+            {% endif %}
+          </td>
+          {% endfor %}
+          <td><a class="table-link" href="{{ url_for('details',row_id=row._row_id) }}">Details <span aria-hidden="true">↗</span></a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state results-empty">
+    <span>▤</span><h3>No analysis results yet</h3>
+    <p>Upload an inventory dataset to generate your first set of results.</p>
+    <a class="btn btn-primary" href="{{ url_for('upload') }}">Analyze a dataset</a>
+  </div>
+  {% endif %}
+  {% if total_pages > 1 %}
+  <div class="pagination results-pagination">
+    <span>Page {{ page }} of {{ total_pages }}</span>
+    <div>{% if page > 1 %}<a href="{{ url_for('results',page=page-1) }}">← Previous</a>{% endif %}{% if page < total_pages %}<a href="{{ url_for('results',page=page+1) }}">Next →</a>{% endif %}</div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
