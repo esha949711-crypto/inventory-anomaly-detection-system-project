@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from feature_engineering import engineer_features, validate_columns, FEATURE_COLUMNS, REQUIRED_COLUMNS
 from anomaly_detection import score_models, explain_record, recommend_action
 app = Flask(__name__)
-app.secret_key = os.environ.get('FLASK_SECRET_KEY', 'change-this-secret-before-production')
+app.secret_key = os.environ.get('FLASK_SECRET_KEY') or os.urandom(32)
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 app.config['TEMPLATES_AUTO_RELOAD'] = True
 MODEL_DIR = ROOT / 'models'; OUTPUT_DIR = ROOT / 'outputs'; UPLOAD_DIR = ROOT / 'uploads'
@@ -423,6 +423,11 @@ def dashboard_feature_data():
 def anomalies():
     df=current_results()
     if not df.empty:
+        # This page is specifically the anomaly review queue by default.
+        # Pass ?status=all to inspect every record, or ?status=NORMAL to review normal rows.
+        selected_status = request.args.get('status', 'ANOMALY').strip().upper()
+        if selected_status in {'ANOMALY', 'NORMAL'} and 'Status' in df:
+            df = df[df['Status'].astype(str).str.upper().eq(selected_status)]
         for col in ['Product ID','Store ID','Category','Status']:
             val=request.args.get(col.lower().replace(' ','_'))
             if val and col in df: df=df[df[col].astype(str).eq(val)]
