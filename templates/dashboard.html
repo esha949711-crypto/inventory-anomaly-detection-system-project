@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Analytics dashboard{% endblock %}{% block breadcrumb %}Analytics dashboard{% endblock %}
+{% block head %}<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">PERFORMANCE & DETECTION</div><h1>Analytics dashboard</h1><p class="lead compact">A clear view of inventory behaviour and model-detected exceptions.</p></div><a class="btn btn-primary" href="{{ url_for('download') }}">↓ &nbsp; Export results</a></div>
+<div class="metric-grid compact-grid"><div class="metric-card"><span>Total records</span><strong>{{ "{:,}".format(summary.total) }}</strong><small>Analyzed observations</small></div><div class="metric-card"><span>Normal</span><strong class="green-text">{{ "{:,}".format(summary.normal) }}</strong><small>Expected patterns</small></div><div class="metric-card"><span>Anomalies</span><strong class="orange-text">{{ "{:,}".format(summary.anomalies) }}</strong><small>Flagged for review</small></div><div class="metric-card"><span>Anomaly rate</span><strong>{{ "%.1f"|format(summary.pct) }}%</strong><small>Of analyzed records</small></div></div>
+<div class="chart-grid"><div class="panel chart-panel"><div class="panel-heading"><div><div class="eyebrow">CLASSIFICATION</div><h3>Record status</h3></div><span class="tag">NORMAL / ANOMALY</span></div><div class="chart-wrap"><canvas id="statusChart"></canvas></div></div><div class="panel chart-panel"><div class="panel-heading"><div><div class="eyebrow">MODEL OUTPUT</div><h3>Anomaly score distribution</h3></div></div><div class="chart-wrap"><canvas id="scoreChart"></canvas></div></div></div>
+<div class="panel chart-panel wide-chart"><div class="panel-heading"><div><div class="eyebrow">INVENTORY SIGNALS</div><h3>Operational trend</h3></div></div><div class="chart-wrap tall"><canvas id="trendChart"></canvas></div></div>
+<div class="bottom-actions"><a class="btn btn-secondary" href="{{ url_for('anomalies') }}">Review flagged records →</a><a class="btn btn-primary" href="{{ url_for('upload') }}">Analyze another dataset</a></div>
+{% endblock %}
+{% block scripts %}
+<script>
+const chartData = {{ charts|tojson }};
+const palette = {navy:'#172b4d',muted:'#77859b',grid:'#edf1f6',blue:'#4169e1',green:'#16a47a',orange:'#ef8c45',purple:'#8b78d6'};
+Chart.defaults.font.family="'DM Sans', sans-serif"; Chart.defaults.color=palette.muted;
+const common={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{usePointStyle:true,boxWidth:8,padding:18}},tooltip:{backgroundColor:'#172b4d',padding:12,cornerRadius:9}}};
+new Chart(document.getElementById('statusChart'),{type:'doughnut',data:{labels:['Normal','Anomaly'],datasets:[{data:chartData.status||[0,0],backgroundColor:[palette.green,palette.orange],borderWidth:0,hoverOffset:5}]},options:{...common,cutout:'72%'}});
+new Chart(document.getElementById('scoreChart'),{type:'bar',data:{labels:(chartData.score_bins||[]).map((_,i)=>(i/10).toFixed(1)),datasets:[{label:'Records',data:chartData.score_bins||[],backgroundColor:palette.blue,borderRadius:5,maxBarThickness:24}]},options:{...common,scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:palette.grid}}}}});
+const trendLabels=chartData.trend_labels||[]; const trendValues=chartData.trend_values||[];
+new Chart(document.getElementById('trendChart'),{type:'line',data:{labels:trendLabels,datasets:[{label:'Anomaly rate (%)',data:trendValues,borderColor:palette.purple,backgroundColor:'rgba(139,120,214,.12)',fill:true,tension:.35,pointRadius:3,pointBackgroundColor:palette.purple}]},options:{...common,scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:palette.grid},title:{display:true,text:'Anomaly rate (%)'}}}}});
+</script>{% endblock %}
