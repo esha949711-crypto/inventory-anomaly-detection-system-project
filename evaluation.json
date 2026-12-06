@@ -1,0 +1,9 @@
+{
+  "records": 73100,
+  "threshold": 0.6353277673306225,
+  "anomalies": 3655,
+  "anomaly_percentage": 5.0,
+  "mean_score": 0.28260179065321434,
+  "algorithm": "Isolation Forest",
+  "score_percentile": 95
+}
