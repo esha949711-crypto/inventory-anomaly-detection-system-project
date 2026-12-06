@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block breadcrumb %}Page not found{% endblock %}
+{% block content %}
+<section class="panel empty-state" style="max-width:680px;margin:7vh auto;padding:56px 28px">
+  <span style="font:800 52px Manrope;color:#4169e1">404</span>
+  <h1 style="font:800 27px Manrope;margin:12px 0">This page could not be found</h1>
+  <p style="color:#75839a;line-height:1.8;max-width:430px;margin:0 auto 22px">
+    The address may be incorrect or the page may have moved. Return to the Inventory Intelligence home page to continue.
+  </p>
+  <a class="btn btn-primary" href="{{ url_for('index') }}">Return to overview →</a>
+</section>
+{% endblock %}
