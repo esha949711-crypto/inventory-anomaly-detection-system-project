@@ -1,0 +1,27 @@
+# Terminology Sheet
+
+| Term | Simple definition | Project meaning | Example |
+|---|---|---|---|
+| Machine Learning | Learning patterns from data | Learns inventory behavior | Score unusual rows |
+| Unsupervised Learning | Learning without target labels | Main problem type | Isolation Forest learns normal patterns |
+| Anomaly Detection | Finding unusual observations | Flags inventory patterns | Unusual stock/sales |
+| Inventory | Goods held by a business | Stock level field | 300 units |
+| SKU | Product identifier | Product ID | P0001 |
+| Feature | Input variable | Sales, stock, ratios | Units Sold |
+| Observation | One data row | Store-product-date record | One daily row |
+| Dataset | Collection of observations | Kaggle CSV | 73,100 rows |
+| Preprocessing | Preparing data | Imputation and scaling | RobustScaler |
+| Feature Engineering | Creating useful variables | Ratios and change | Days of inventory |
+| Outlier | Extreme value | Candidate unusual point | Very high stock |
+| Anomaly Score | Unusualness measure | Calibrated Isolation Forest score from 0–1 | 0.91 |
+| Threshold | Decision cutoff | 95th percentile | Score ≥ cutoff |
+| Isolation Forest | Tree-based anomaly detector | Shorter isolation paths indicate unusual records | Rare combination |
+| PCA | Dimensionality reduction | 2D dashboard visualization only | PC1/PC2 |
+| Model Training | Fitting a model | Offline artifact creation | train_model.py |
+| Model Inference | Applying a saved model | Upload scoring | app.py |
+| Flask | Python web framework | Serves dashboard | localhost:5000 |
+| API | Program interface | Future extension point | JSON scoring endpoint |
+| Dashboard | Visual control screen | KPIs and charts | Anomalies page |
+| KPI | Key performance indicator | Stock, sales, turnover | Average turnover |
+| Data Leakage | Improper future/target use | Avoided with history-only features | No future sales |
+| Synthetic Data | Artificial but realistic data | Kaggle source description | Educational dataset |
