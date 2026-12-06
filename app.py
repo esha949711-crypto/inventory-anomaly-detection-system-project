@@ -393,7 +393,15 @@ def run_inference(raw, threshold=None):
 @app.context_processor
 def inject(): return {'project_name':'Inventory Intelligence','source_url':'https://www.kaggle.com/datasets/anirudhchauhan/retail-store-inventory-forecasting-dataset'}
 
+@app.route('/health')
+def health():
+    """Lightweight HTTP health check used by Render."""
+    return jsonify({'status': 'ok', 'service': 'inventory-intelligence'}), 200
+
+
 @app.route('/')
+@app.route('/home')
+@app.route('/index.html')
 def index():
     df = current_results()
     try:
@@ -548,6 +556,13 @@ def download():
     return send_file(path, as_attachment=True, download_name='inventory_anomaly_results.csv', mimetype='text/csv')
 
 @app.errorhandler(413)
-def too_large(_): flash('File is too large. Please upload a CSV under 16 MB.','danger'); return redirect(url_for('upload'))
+def too_large(_):
+    flash('File is too large. Please upload a CSV under 16 MB.', 'danger')
+    return redirect(url_for('upload'))
+
+
+@app.errorhandler(404)
+def page_not_found(_error):
+    return render_template('404.html'), 404
 
 if __name__ == '__main__': app.run(host='0.0.0.0', port=int(os.environ.get('PORT', 5001)), debug=False)
