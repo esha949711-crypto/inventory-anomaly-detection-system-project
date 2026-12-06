@@ -48,3 +48,52 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid rgba(
  .nav-link.active span,.nav-link:hover span{color:#c3baff}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Interactive inventory simulation and motion system */
+.simulation-section{margin:34px 0 20px}
+.simulation-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:16px}
+.simulation-intro h2{font:800 23px Manrope;letter-spacing:-.7px;margin:7px 0}
+.simulation-intro p{font-size:12px;line-height:1.7;color:var(--muted);max-width:620px;margin:0}
+.simulation-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 11px;border-radius:30px;background:#f0edff;color:#7056c7;font-size:9px;font-weight:800;letter-spacing:.8px;white-space:nowrap}
+.simulation-pill i{width:7px;height:7px;border-radius:50%;background:#8a72dc;box-shadow:0 0 0 4px #8a72dc20}
+.simulation-card{background:#fff;border:1px solid #e7ecf5;border-radius:16px;padding:22px;box-shadow:0 12px 34px rgba(23,43,77,.055)}
+.simulation-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid #edf0f6}
+.simulation-controls label{font-size:11px;font-weight:700;color:#64738a}
+.simulation-controls select{min-width:210px;border:1px solid #dfe6f1;border-radius:9px;padding:11px 35px 11px 12px;background:#fbfcff;color:#253957;font:600 11px 'DM Sans'}
+.simulation-controls button:disabled{opacity:.65;cursor:wait}
+.simulation-readout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(220px,.8fr);gap:22px;padding-top:20px}
+.simulation-chart-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.simulation-chart-head b,.simulation-chart-head small{display:block}
+.simulation-chart-head b{font:800 13px Manrope;color:#253957}
+.simulation-chart-head small{font-size:10px;color:#8a97aa;margin-top:4px}
+.simulation-state{font-size:8px;font-weight:800;letter-spacing:.8px;color:#16845f;background:#eaf8f2;padding:7px 9px;border-radius:20px}
+.signal-chart{height:190px;position:relative;display:flex;align-items:flex-end;padding:14px 8px 0;border-bottom:1px solid #e9edf4;margin-top:12px;overflow:hidden}
+.signal-gridline{position:absolute;left:0;right:0;border-top:1px dashed #e8edf5}
+.signal-gridline:nth-child(1){top:25%}.signal-gridline:nth-child(2){top:50%}.signal-gridline:nth-child(3){top:75%}
+.signal-bars{position:relative;z-index:1;width:100%;height:100%;display:flex;align-items:flex-end;gap:clamp(5px,1.5vw,14px);justify-content:space-around}
+.signal-bar-wrap{height:100%;flex:1;display:flex;align-items:flex-end;max-width:48px}
+.signal-bar{display:block;width:100%;min-height:3px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#8b80e9,#5276e7);box-shadow:0 4px 10px rgba(82,118,231,.12);transform-origin:bottom;animation:signalRise .55s cubic-bezier(.2,.75,.25,1) both;transition:background .25s}
+.signal-bar.flagged{background:linear-gradient(180deg,#ffb06f,#e87946);box-shadow:0 4px 12px rgba(232,121,70,.18)}
+.signal-axis{display:flex;justify-content:space-between;color:#9aa6b8;font-size:9px;padding-top:9px}
+.simulation-metrics{display:grid;align-content:start;gap:11px}
+.simulation-stat{background:#f7f8fc;border:1px solid #edf0f6;border-radius:10px;padding:12px 13px}
+.simulation-stat small,.simulation-stat b{display:block}
+.simulation-stat small{font-size:9px;color:#8a97aa;margin-bottom:6px}
+.simulation-stat b{font:700 12px Manrope;color:#263b5d}
+.simulation-stat b.condition-alert{color:#d87530}.simulation-stat b.condition-normal{color:#16845f}
+.simulation-metrics>p{font-size:10px;line-height:1.7;color:#7c8aa0;margin:0;padding:2px 2px}
+.simulation-disclaimer{font-size:9px;line-height:1.6;color:#8c99ac;margin-top:15px;padding-top:12px;border-top:1px solid #edf0f6}
+@keyframes signalRise{from{transform:scaleY(.05);opacity:.35}to{transform:scaleY(1);opacity:1}}
+.hero-art{animation:heroFloat 7s ease-in-out infinite}
+.hero-core{animation:coreGlow 4s ease-in-out infinite}
+.float-card{animation:cardFloat 5s ease-in-out infinite}
+.float-bottom{animation-delay:1.2s}
+.metric-card,.quick-link,.btn{transition:transform .22s ease,box-shadow .22s ease,background .22s ease}
+.metric-card:hover{transform:translateY(-3px)}
+.quick-link:hover{transform:translateX(3px)}
+@keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes cardFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes coreGlow{0%,100%{box-shadow:0 20px 45px #4169e14a}50%{box-shadow:0 22px 55px #7957d566}}
+@media(max-width:800px){.simulation-intro{flex-direction:column}.simulation-readout{grid-template-columns:1fr}.simulation-controls{align-items:stretch}.simulation-controls select,.simulation-controls button{width:100%}.simulation-card{padding:16px}.signal-chart{height:160px}}
+@media(prefers-reduced-motion:reduce){.hero-art,.hero-core,.float-card,.signal-bar{animation:none!important}.metric-card,.quick-link,.btn{transition:none!important}}
