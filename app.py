@@ -443,6 +443,8 @@ def anomalies():
         if selected_status in {'ANOMALY', 'NORMAL'} and 'Status' in df:
             df = df[df['Status'].astype(str).str.upper().eq(selected_status)]
         for col in ['Product ID','Store ID','Category','Status']:
+            if col == 'Status' and selected_status == 'ALL':
+                continue
             val=request.args.get(col.lower().replace(' ','_'))
             if val and col in df: df=df[df[col].astype(str).eq(val)]
         try:
